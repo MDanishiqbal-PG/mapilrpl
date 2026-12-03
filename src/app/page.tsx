@@ -8,67 +8,44 @@ type Quest = {
   title: string;
   difficulty: "Easy" | "Medium" | "Hard";
   reward: number;
-  category: string;
+  category: "School" | "Personal" | "Health" | "Project";
   estimatedMinutes: number;
-  boss?: boolean;
 };
-
-const CATEGORIES = ["School", "Personal", "Health", "Project"] as const;
-
-const rewardFor = (difficulty: Quest["difficulty"]) =>
-  difficulty === "Easy" ? 10 : difficulty === "Medium" ? 20 : 35;
 
 export default function Home() {
   const [quests, setQuests] = useState<Quest[]>([
-    {
-      id: 1,
-      title: "Review Mathematics",
-      difficulty: "Easy",
-      reward: 10,
-      category: "School",
-      estimatedMinutes: 30,
-    },
-    {
-      id: 2,
-      title: "Finish Programming Assignment",
-      difficulty: "Medium",
-      reward: 20,
-      category: "Project",
-      estimatedMinutes: 90,
-    },
-    {
-      id: 3,
-      title: "Complete Project Report",
-      difficulty: "Hard",
-      reward: 35,
-      category: "Project",
-      estimatedMinutes: 120,
-    },
+    { id: 1, title: "Review Mathematics", difficulty: "Easy", reward: 10, category: "School", estimatedMinutes: 25 },
+    { id: 2, title: "Finish Programming Assignment", difficulty: "Medium", reward: 20, category: "Project", estimatedMinutes: 50 },
+    { id: 3, title: "Complete Project Report", difficulty: "Hard", reward: 35, category: "School", estimatedMinutes: 90 },
   ]);
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<Quest["difficulty"]>("Easy");
-  const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [estimatedMinutes, setEstimatedMinutes] = useState(30);
+  const [category, setCategory] = useState<Quest["category"]>("School");
+  const [estimatedMinutes, setEstimatedMinutes] = useState(25);
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+
+  const previewReward = difficulty === "Easy" ? 10 : difficulty === "Medium" ? 20 : 35;
 
   function addQuest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!title.trim()) {
+      setIsError(true);
       setMessage("Nama quest tidak boleh kosong.");
       return;
     }
-
+    const reward = difficulty === "Easy" ? 10 : difficulty === "Medium" ? 20 : 35;
     const newQuest: Quest = {
       id: Date.now(),
       title: title.trim(),
       difficulty,
-      reward: rewardFor(difficulty),
+      reward,
       category,
       estimatedMinutes,
     };
-
     setQuests((current) => [...current, newQuest]);
     setTitle("");
+    setIsError(false);
     setMessage(`Quest "${newQuest.title}" berhasil ditambahkan!`);
   }
 
@@ -81,76 +58,86 @@ export default function Home() {
         <h2 className="text-2xl font-semibold">Your Progress</h2>
         <p className="mt-2">Level 1 - Time Rookie</p>
         <p>XP: 20 / 100</p>
-        <div
-          role="progressbar"
-          aria-valuenow={20}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="mt-2 h-3 w-full overflow-hidden rounded-full bg-gray-200"
-        >
-          <div className="h-full w-1/5 rounded-full bg-black" />
+        <div className="mt-2 h-3 w-full rounded-full bg-gray-200">
+          <div className="h-3 w-1/5 rounded-full bg-green-500"></div>
         </div>
-        <p className="mt-3 text-sm text-amber-700">🔥 3 Day Streak</p>
+        <p className="mt-3 font-semibold text-orange-600">🔥 3 Day Streak</p>
       </section>
 
       <section className="mt-8">
         <h2 className="text-2xl font-semibold">Add New Quest</h2>
-        <form onSubmit={addQuest} className="mt-4 grid gap-3 rounded-xl bg-white p-5 shadow">
-          <label htmlFor="quest-title">Nama Quest</label>
-          <input
-            id="quest-title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="Contoh: Kerjakan tugas Matematika"
-            className="rounded border p-2"
-          />
+        <form onSubmit={addQuest} className="mt-4 grid gap-4 rounded-xl bg-white p-5 shadow md:grid-cols-2">
+          <div className="grid gap-1 md:col-span-2">
+            <label htmlFor="quest-title" className="font-semibold">Nama Quest</label>
+            <input
+              id="quest-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Contoh: Kerjakan tugas Matematika bab 3"
+              className="rounded-lg border border-gray-300 p-2"
+            />
+            <p className="text-xs text-gray-500">Tulis tugas nyata yang ingin kamu selesaikan hari ini.</p>
+          </div>
 
-          <label htmlFor="quest-difficulty">Difficulty</label>
-          <select
-            id="quest-difficulty"
-            value={difficulty}
-            onChange={(event) => setDifficulty(event.target.value as Quest["difficulty"])}
-            className="rounded border p-2"
-          >
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
-          </select>
+          <div className="grid gap-1">
+            <label htmlFor="quest-difficulty" className="font-semibold">Difficulty</label>
+            <select
+              id="quest-difficulty"
+              value={difficulty}
+              onChange={(event) => setDifficulty(event.target.value as Quest["difficulty"])}
+              className="rounded-lg border border-gray-300 p-2"
+            >
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
 
-          <label htmlFor="quest-category">Category</label>
-          <select
-            id="quest-category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-            className="rounded border p-2"
-          >
-            {CATEGORIES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+          <div className="grid gap-1">
+            <label htmlFor="quest-category" className="font-semibold">Kategori</label>
+            <select
+              id="quest-category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value as Quest["category"])}
+              className="rounded-lg border border-gray-300 p-2"
+            >
+              <option value="School">School</option>
+              <option value="Personal">Personal</option>
+              <option value="Health">Health</option>
+              <option value="Project">Project</option>
+            </select>
+          </div>
 
-          <label htmlFor="quest-minutes">Estimated Duration (minutes)</label>
-          <input
-            id="quest-minutes"
-            type="number"
-            min={5}
-            step={5}
-            value={estimatedMinutes}
-            onChange={(event) => setEstimatedMinutes(Number(event.target.value))}
-            className="rounded border p-2"
-          />
+          <div className="grid gap-1">
+            <label htmlFor="quest-minutes" className="font-semibold">Perkiraan Durasi (menit)</label>
+            <input
+              id="quest-minutes"
+              type="number"
+              min={5}
+              step={5}
+              value={estimatedMinutes}
+              onChange={(event) => setEstimatedMinutes(Number(event.target.value))}
+              className="rounded-lg border border-gray-300 p-2"
+            />
+          </div>
 
-          <p className="text-sm text-gray-600">Preview Reward: {rewardFor(difficulty)} XP</p>
-          <button type="submit" className="rounded bg-black px-4 py-2 text-white">
-            Add Quest
-          </button>
-          {message && (
-            <p role="status" className="text-sm text-green-700">
-              {message}
+          <div className="flex items-end">
+            <p className="rounded-lg bg-yellow-100 px-3 py-2 font-semibold text-yellow-800">
+              Preview Reward: +{previewReward} XP
             </p>
-          )}
+          </div>
+
+          <div className="md:col-span-2">
+            <button type="submit" className="rounded-lg bg-black px-5 py-2 font-semibold text-white">
+              + Add Quest
+            </button>
+            {message && (
+              <p role="status" className={`mt-3 text-sm font-semibold ${isError ? "text-red-600" : "text-green-700"}`}>
+                {isError ? "⚠ " : "✔ "}
+                {message}
+              </p>
+            )}
+          </div>
         </form>
       </section>
 
@@ -165,9 +152,15 @@ export default function Home() {
               reward={quest.reward}
               category={quest.category}
               estimatedMinutes={quest.estimatedMinutes}
-              boss={quest.boss}
             />
           ))}
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-semibold">Boss Quest</h2>
+        <div className="mt-4">
+          <QuestCard title="Build Time Quest MVP" difficulty="Hard" reward={100} category="Project" estimatedMinutes={240} isBoss />
         </div>
       </section>
     </main>
