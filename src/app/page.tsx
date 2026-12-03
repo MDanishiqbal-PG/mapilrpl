@@ -8,19 +8,27 @@ type Quest = {
   title: string;
   difficulty: "Easy" | "Medium" | "Hard";
   reward: number;
+  category: string;
+  estimatedMinutes: number;
+  boss?: boolean;
 };
+
+const CATEGORIES = ["School", "Personal", "Health", "Project"] as const;
 
 const rewardFor = (difficulty: Quest["difficulty"]) =>
   difficulty === "Easy" ? 10 : difficulty === "Medium" ? 20 : 35;
 
 export default function Home() {
   const [quests, setQuests] = useState<Quest[]>([
-    { id: 1, title: "Review Mathematics", difficulty: "Easy", reward: 10 },
-    { id: 2, title: "Finish Programming Assignment", difficulty: "Medium", reward: 20 },
-    { id: 3, title: "Complete Project Report", difficulty: "Hard", reward: 35 },
+    { id: 1, title: "Review Mathematics", difficulty: "Easy", reward: 10, category: "School", estimatedMinutes: 30 },
+    { id: 2, title: "Finish Programming Assignment", difficulty: "Medium", reward: 20, category: "Project", estimatedMinutes: 90 },
+    { id: 3, title: "Complete Project Report", difficulty: "Hard", reward: 35, category: "Project", estimatedMinutes: 120 },
+    { id: 4, title: "Final Boss: Semester Project", difficulty: "Hard", reward: 100, category: "Project", estimatedMinutes: 180, boss: true },
   ]);
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<Quest["difficulty"]>("Easy");
+  const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [estimatedMinutes, setEstimatedMinutes] = useState(30);
   const [message, setMessage] = useState("");
 
   function addQuest(event: FormEvent<HTMLFormElement>) {
@@ -35,6 +43,8 @@ export default function Home() {
       title: title.trim(),
       difficulty,
       reward: rewardFor(difficulty),
+      category,
+      estimatedMinutes,
     };
 
     setQuests((current) => [...current, newQuest]);
@@ -74,6 +84,7 @@ export default function Home() {
             placeholder="Contoh: Kerjakan tugas Matematika"
             className="rounded border p-2"
           />
+
           <label htmlFor="quest-difficulty">Difficulty</label>
           <select
             id="quest-difficulty"
@@ -85,6 +96,32 @@ export default function Home() {
             <option value="Medium">Medium</option>
             <option value="Hard">Hard</option>
           </select>
+
+          <label htmlFor="quest-category">Category</label>
+          <select
+            id="quest-category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className="rounded border p-2"
+          >
+            {CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="quest-minutes">Estimated Duration (minutes)</label>
+          <input
+            id="quest-minutes"
+            type="number"
+            min={5}
+            step={5}
+            value={estimatedMinutes}
+            onChange={(event) => setEstimatedMinutes(Number(event.target.value))}
+            className="rounded border p-2"
+          />
+
           <p className="text-sm text-gray-600">Preview Reward: {rewardFor(difficulty)} XP</p>
           <button type="submit" className="rounded bg-black px-4 py-2 text-white">
             Add Quest
@@ -106,6 +143,9 @@ export default function Home() {
               title={quest.title}
               difficulty={quest.difficulty}
               reward={quest.reward}
+              category={quest.category}
+              estimatedMinutes={quest.estimatedMinutes}
+              boss={quest.boss}
             />
           ))}
         </div>
