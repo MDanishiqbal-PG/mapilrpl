@@ -1,69 +1,115 @@
-import Image from "next/image";
+"use client";
+
+import { useState, type FormEvent } from "react";
+import QuestCard from "@/components/QuestCard";
+
+type Quest = {
+  id: number;
+  title: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  reward: number;
+};
+
+const rewardFor = (difficulty: Quest["difficulty"]) =>
+  difficulty === "Easy" ? 10 : difficulty === "Medium" ? 20 : 35;
 
 export default function Home() {
+  const [quests, setQuests] = useState<Quest[]>([
+    { id: 1, title: "Review Mathematics", difficulty: "Easy", reward: 10 },
+    { id: 2, title: "Finish Programming Assignment", difficulty: "Medium", reward: 20 },
+    { id: 3, title: "Complete Project Report", difficulty: "Hard", reward: 35 },
+  ]);
+  const [title, setTitle] = useState("");
+  const [difficulty, setDifficulty] = useState<Quest["difficulty"]>("Easy");
+  const [message, setMessage] = useState("");
+
+  function addQuest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!title.trim()) {
+      setMessage("Nama quest tidak boleh kosong.");
+      return;
+    }
+
+    const newQuest: Quest = {
+      id: Date.now(),
+      title: title.trim(),
+      difficulty,
+      reward: rewardFor(difficulty),
+    };
+
+    setQuests((current) => [...current, newQuest]);
+    setTitle("");
+    setMessage(`Quest "${newQuest.title}" berhasil ditambahkan!`);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-gray-100 p-8 text-gray-900">
+      <h1 className="text-4xl font-bold">Time Quest</h1>
+      <p className="mt-2 text-gray-600">Focus. Finish. Level Up.</p>
+
+      <section className="mt-8 rounded-xl bg-white p-5 shadow">
+        <h2 className="text-2xl font-semibold">Your Progress</h2>
+        <p className="mt-2">Level 1 - Time Rookie</p>
+        <p>XP: 20 / 100</p>
+        <div
+          role="progressbar"
+          aria-valuenow={20}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mt-2 h-3 w-full overflow-hidden rounded-full bg-gray-200"
+        >
+          <div className="h-full w-1/5 rounded-full bg-black" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <p className="mt-3 text-sm text-amber-700">🔥 3 Day Streak</p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-semibold">Add New Quest</h2>
+        <form onSubmit={addQuest} className="mt-4 grid gap-3 rounded-xl bg-white p-5 shadow">
+          <label htmlFor="quest-title">Nama Quest</label>
+          <input
+            id="quest-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Contoh: Kerjakan tugas Matematika"
+            className="rounded border p-2"
+          />
+          <label htmlFor="quest-difficulty">Difficulty</label>
+          <select
+            id="quest-difficulty"
+            value={difficulty}
+            onChange={(event) => setDifficulty(event.target.value as Quest["difficulty"])}
+            className="rounded border p-2"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <p className="text-sm text-gray-600">Preview Reward: {rewardFor(difficulty)} XP</p>
+          <button type="submit" className="rounded bg-black px-4 py-2 text-white">
+            Add Quest
+          </button>
+          {message && (
+            <p role="status" className="text-sm text-green-700">
+              {message}
+            </p>
+          )}
+        </form>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-2xl font-semibold">Your Quests ({quests.length})</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {quests.map((quest) => (
+            <QuestCard
+              key={quest.id}
+              title={quest.title}
+              difficulty={quest.difficulty}
+              reward={quest.reward}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ))}
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
