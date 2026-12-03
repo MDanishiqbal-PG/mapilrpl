@@ -20,10 +20,39 @@ const rewardFor = (difficulty: Quest["difficulty"]) =>
 
 export default function Home() {
   const [quests, setQuests] = useState<Quest[]>([
-    { id: 1, title: "Review Mathematics", difficulty: "Easy", reward: 10, category: "School", estimatedMinutes: 30 },
-    { id: 2, title: "Finish Programming Assignment", difficulty: "Medium", reward: 20, category: "Project", estimatedMinutes: 90 },
-    { id: 3, title: "Complete Project Report", difficulty: "Hard", reward: 35, category: "Project", estimatedMinutes: 120 },
-    { id: 4, title: "Final Boss: Semester Project", difficulty: "Hard", reward: 100, category: "Project", estimatedMinutes: 180, boss: true },
+    {
+      id: 1,
+      title: "Review Mathematics",
+      difficulty: "Easy",
+      reward: 10,
+      category: "School",
+      estimatedMinutes: 30,
+    },
+    {
+      id: 2,
+      title: "Finish Programming Assignment",
+      difficulty: "Medium",
+      reward: 20,
+      category: "Project",
+      estimatedMinutes: 90,
+    },
+    {
+      id: 3,
+      title: "Complete Project Report",
+      difficulty: "Hard",
+      reward: 35,
+      category: "Project",
+      estimatedMinutes: 120,
+    },
+    {
+      id: 4,
+      title: "Final Boss: Semester Project",
+      difficulty: "Hard",
+      reward: 100,
+      category: "Project",
+      estimatedMinutes: 180,
+      boss: true,
+    },
   ]);
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<Quest["difficulty"]>("Easy");
