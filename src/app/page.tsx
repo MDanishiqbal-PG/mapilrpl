@@ -44,23 +44,6 @@ export default function Home() {
       category: "Project",
       estimatedMinutes: 120,
     },
-    {
-      id: 4,
-      title: "Practice UI Design",
-      difficulty: "Medium",
-      reward: 25,
-      category: "Health",
-      estimatedMinutes: 45,
-    },
-    {
-      id: 5,
-      title: "Final Boss: Semester Project",
-      difficulty: "Hard",
-      reward: 100,
-      category: "Project",
-      estimatedMinutes: 180,
-      boss: true,
-    },
   ]);
   const [title, setTitle] = useState("");
   const [difficulty, setDifficulty] = useState<Quest["difficulty"]>("Easy");
