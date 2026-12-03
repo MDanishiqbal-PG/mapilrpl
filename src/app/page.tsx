@@ -46,6 +46,14 @@ export default function Home() {
     },
     {
       id: 4,
+      title: "Practice UI Design",
+      difficulty: "Medium",
+      reward: 25,
+      category: "Health",
+      estimatedMinutes: 45,
+    },
+    {
+      id: 5,
       title: "Final Boss: Semester Project",
       difficulty: "Hard",
       reward: 100,
